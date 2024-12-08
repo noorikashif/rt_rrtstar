@@ -13,7 +13,7 @@ void RTRRTstar::nextIter(std::list<std::shared_ptr<Node>> &nodes,
 						 const Eigen::VectorXd &agent)
 // nextIter(std::list<std::shared_ptr<Node>> &nodes, std::list<std::shared_ptr<obstacles>> &obst, Eigen::Vector2d &agent)
 {
-	timeKeeper = std::chrono::system_clock::now(); // ofGetElapsedTimef();
+	timeKeeper = std::chrono::steady_clock::now(); // std::chrono::system_clock::now(); // ofGetElapsedTimef();
 	// std::cout << "Expand Node: " << nodes.size() << std::endl;
 	// std::cout<<"Current Robot pose: "<<agent.transpose()<<std::endl;
 	expandAndRewire(nodes, obst);
@@ -81,8 +81,8 @@ void RTRRTstar::expandAndRewire(std::list<std::shared_ptr<Node>> &nodes, std::li
 	{
 		// std::cout << "Edge Collision is free... for nodes: [" << u->location.transpose() << "] -->[" << v->location.transpose() << "] " << std::endl;
 		// obs_edge_msg = getSample(u->location, v->location,obst.front()->loc(), false);
-		obs_edge_msg = getSampleMarker(u->location,v->location,false);
-		
+		obs_edge_msg = getSampleMarker(u->location, v->location, false);
+
 		if (this->closestNeighbours.size() < maxNeighbours) // u.location.distance(v->location) > minDistClosestNode)
 		{
 			// std::cout << "Adding node!\n";
@@ -97,7 +97,7 @@ void RTRRTstar::expandAndRewire(std::list<std::shared_ptr<Node>> &nodes, std::li
 	}
 	else
 		// obs_edge_msg = getEdge(u->location, v->location,obst.front()->loc(), true);
-		obs_edge_msg = getSampleMarker(u->location,v->location,true);
+		obs_edge_msg = getSampleMarker(u->location, v->location, true);
 	sample_pub_.publish(obs_edge_msg);
 	rewireFromRoot(obst, nodes);
 }
@@ -311,9 +311,10 @@ float RTRRTstar::cost(std::shared_ptr<Node> node)
 void RTRRTstar::rewireRandomNode(std::list<std::shared_ptr<obstacles>> &obst, std::list<std::shared_ptr<Node>> &nodes)
 {
 	while (!rewireRand.empty() &&
-		   std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now() - timeKeeper).count() < 0.5 * allowedTimeRewiring)
+		   std::chrono::duration<double>(std::chrono::steady_clock::now() - timeKeeper).count() < (0.5 * allowedTimeRewiring))
 	{
-		// std::cout << "Random Rewise Ecplased Time: " << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now() - timeKeeper).count() << " | " << allowedTimeRewiring << std::endl;
+		std::cout << "Random Rewire dt: " << std::chrono::duration<double>(std::chrono::steady_clock::now() - timeKeeper).count()
+				  << " | " << (0.5 * allowedTimeRewiring) << " | size: " << rewireRand.size() << std::endl;
 		std::shared_ptr<Node> Xr = rewireRand.front();
 		rewireRand.pop_front();
 
@@ -360,9 +361,10 @@ void RTRRTstar::rewireFromRoot(std::list<std::shared_ptr<obstacles>> &obst, std:
 	}
 
 	// while (!rewireRoot.empty() && (ofGetElapsedTimef() - timeKeeper) < allowedTimeRewiring)
-	while (!rewireRand.empty() &&
-		   std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now() - timeKeeper).count() < 0.5 * allowedTimeRewiring)
+	while (!rewireRoot.empty() &&
+		   std::chrono::duration<double>(std::chrono::steady_clock::now() - timeKeeper).count() < 0.5 * allowedTimeRewiring)
 	{
+		std::cout << "<Random Root> dt: " << std::chrono::duration<double>(std::chrono::steady_clock::now() - timeKeeper).count() << " | " << (0.5 * allowedTimeRewiring) << " | Size: " << rewireRoot.size() << std::endl;
 		std::shared_ptr<Node> Xs = rewireRoot.front();
 		rewireRoot.pop_front();
 		std::list<std::shared_ptr<Node>> nearNeighbours;
@@ -377,7 +379,7 @@ void RTRRTstar::rewireFromRoot(std::list<std::shared_ptr<obstacles>> &obst, std:
 			if (SMP::checkCollision(Xs, (*it), obst))
 			{
 				obs_edge_msg = getEdge(Xs->location, (*it)->location, obst.front()->loc(), false);
-				
+
 				safeNeighbours.push_back(*it);
 			}
 			else

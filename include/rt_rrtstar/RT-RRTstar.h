@@ -54,7 +54,8 @@ private:
 	std::list<std::shared_ptr<Node>> pushedToRewireRoot;
 
 	// float timeKeeper;
-	std::chrono::time_point<std::chrono::system_clock> timeKeeper;
+	// std::chrono::time_point<std::chrono::system_clock> timeKeeper;
+	std::chrono::time_point<std::chrono::steady_clock> timeKeeper;
 	// Add a grid based indexing DS for nodes
 	std::shared_ptr<ros::NodeHandle> nh_;
 	ros::Publisher edge_checker_pub_;
@@ -228,8 +229,8 @@ private:
 			point_marker.id = marker_id++;
 			point_marker.type = visualization_msgs::Marker::CYLINDER;
 			point_marker.action = visualization_msgs::Marker::ADD;
-			point_marker.scale.x =converge; // Sphere radius
-			point_marker.scale.y =converge;
+			point_marker.scale.x = converge; // Sphere radius
+			point_marker.scale.y = converge;
 			point_marker.scale.z = 0.5;
 
 			// Color based on node status
@@ -238,6 +239,45 @@ private:
 			// Red for infinite cost nodes
 			point_marker.color.r = 1.0;
 			point_marker.color.g = 1.0;
+			point_marker.color.b = 1.0;
+			marker_array.markers.push_back(point_marker);
+		}
+		if (SMP::isTargetSet())
+		{
+			// Set node point properties
+			point_marker.pose.position.x = SMP::target->location.x(); // n2.x();
+			point_marker.pose.position.y = SMP::target->location.y();
+			point_marker.pose.position.z = 0.0;
+
+			point_marker.scale.x = 0.5; // converge; // Sphere radius
+			point_marker.scale.y = 0.5; // converge;
+			point_marker.scale.z = 0.5;
+
+			// Color based on node status
+			point_marker.color.a = 1.0; // Transparency
+
+			// Red for infinite cost nodes
+			point_marker.color.r = 1.0;
+			point_marker.color.g = 0.0;
+			point_marker.color.b = 0.0;
+			point_marker.id = marker_id++;
+			point_marker.type = visualization_msgs::Marker::SPHERE;
+			point_marker.action = visualization_msgs::Marker::ADD;
+			marker_array.markers.push_back(point_marker);
+
+			point_marker.id = marker_id++;
+			point_marker.type = visualization_msgs::Marker::CYLINDER;
+			point_marker.action = visualization_msgs::Marker::ADD;
+			point_marker.scale.x = converge; // Sphere radius
+			point_marker.scale.y = converge;
+			point_marker.scale.z = 0.5;
+
+			// Color based on node status
+			point_marker.color.a = 0.8; // Transparency
+
+			// Red for infinite cost nodes
+			point_marker.color.r = 1.0;
+			point_marker.color.g = 0.0;
 			point_marker.color.b = 1.0;
 			marker_array.markers.push_back(point_marker);
 		}

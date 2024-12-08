@@ -26,9 +26,9 @@ const float inf = std::numeric_limits<float>::infinity();
 #define goaly 13 //20 //200
 #define converge 2.0 //50.0
 #define epsilon 1.0 //1.5 //1.5 //25
-#define rrtstarradius 5.0 //50
-#define allowedTimeRewiring 2.0 //0.5
-#define maxNeighbours 20 //50
+#define rrtstarradius 2.0 //5.0 //50
+#define allowedTimeRewiring 5.0 //2.0 //0.5
+#define maxNeighbours 10 //5 //20 //50
 #define minDistClosestNode 2 //5
 #define alpha 0.1 //0.2 //0.2
 #define beta 1.4
