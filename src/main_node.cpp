@@ -9,11 +9,13 @@
 #include <visualization_msgs/MarkerArray.h>
 #include <mutex>
 
+
+
 std::mutex obst_mutex;
 
 custom_sim::ObstacleArray obs;
 std::list<std::shared_ptr<obstacles>> obst;
-std::shared_ptr<Enviroment> map = std::make_shared<Enviroment>();
+// std::shared_ptr<Enviroment> map = std::make_shared<Enviroment>();
 
 visualization_msgs::MarkerArray convertNodesToMarkerArray(
     const std::list<std::shared_ptr<Node>> &nodes,
@@ -192,7 +194,7 @@ void initialPoseCallback(const geometry_msgs::PoseWithCovarianceStamped::ConstPt
     Eigen::Vector2d target_pose(msg->pose.pose.position.x, msg->pose.pose.position.y);
 
     // Update the planner's target pose
-    map->targetSet(target_pose);
+    // map->targetSet(target_pose);
 
     ROS_INFO("[initialPoseCallback] Received initial pose: [%.2f, %.2f]", target_pose.x(), target_pose.y());
 }
@@ -204,7 +206,7 @@ int main(int argc, char **argv)
     ros::Publisher tree_pub = nh.advertise<visualization_msgs::MarkerArray>("current_tree", 10);
     ros::Publisher current_path_pub = nh.advertise<nav_msgs::Path>("current_path", 10);
     ros::Subscriber initialPoseSub = nh.subscribe("/initialpose", 10, initialPoseCallback);
-    // std::shared_ptr<Enviroment> map = std::make_shared<Enviroment>();
+    std::shared_ptr<Enviroment> map = std::make_shared<Enviroment>();
     std::shared_ptr<Robot> car = std::make_shared<Robot>();
     unsigned long int i = 0;
     ros::Rate r(20);
@@ -218,7 +220,7 @@ int main(int argc, char **argv)
 
         {
             std::lock_guard<std::mutex> lock(obst_mutex); // Lock the mutex
-            ROS_INFO("[%ld] Updated Car!! with Obs Size: %ld", i, obst.size());
+            // ROS_INFO("[%ld] Updated Car!! with Obs Size: %ld", i, obst.size());
             // std::cout << "[" << i << "] Updated Car!! with obs size: " << obst.size() << std::endl;
             if (obst.size() != 0)
                 last_obst = obst;

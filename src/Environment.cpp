@@ -6,13 +6,14 @@ void Enviroment::setup()
 	// home.set(startx, starty);
 	std::shared_ptr<Node> start = std::make_shared<Node>(startx, starty, 0);
 	this->nodes.push_back(start);
-	// rtrrtstar.setRoot(this->nodes.front());
+	rtrrtstar.setRoot(this->nodes.front());
 
 	goal=Eigen::Vector2d(goalx, goaly);
     rtrrtstar.setStart(startx, starty);
 	// SMP::setStart(startx, starty);
 	targetSet(goal);
     rtrrtstar.setGoalFound(false);
+	std::cout <<  "Env setup default\n";
 	// SMP::goalFound = false;
 }
 
@@ -36,6 +37,7 @@ void Enviroment::setup(Eigen::Vector2d _start)
 	targetSet(goal);
 	// SMP::goalFound = false;
     rtrrtstar.setGoalFound(false);
+	std::cout <<  "Env setup start\n";
 }
 
 void Enviroment::update(std::shared_ptr<Robot> car, std::list<std::shared_ptr<obstacles>> obst)
@@ -56,18 +58,28 @@ void Enviroment::update(std::shared_ptr<Robot> car, std::list<std::shared_ptr<ob
 	{
 		// std::cout<<"Moving car now!\n";
 		car->fillEnviroment(obst, nodes);
+		
+		if(!rtrrtstar.checkCollision(rtrrtstar.getRootLoc(), car->getLocation(),obst))
+		{
+			rtrrtstar.setStart(car->getLocation().x(),car->getLocation().y());
+			std::cout<<"Coolisiong from start detected!\n";
+		}
 		car->controller(rtrrtstar.getRootLoc());
 		// car->update();
+	}
+	else
+	{
+		car->controller(car->getLocation());
 	}
 
 	// std::cout<<"Going for RRT Next Iter now!\n";
 	// if(rtrrtstar.isTargetSet())
 		rtrrtstar.nextIter(nodes, obst, nullptr,car->getLocation());
 
-	if (planner && rtrrtstar.isTargetSet())
+	if (planner && rtrrtstar.isGoalFound())//.isTargetSet())
 	{
 		path = rtrrtstar.currPath;
-		std::cout<<"Got path of size: "<<path.size()<<std::endl;
+		// std::cout<<"Got path of size: "<<path.size()<<std::endl;
 		rtrrtstar.currPath.clear();
 	}
 	
@@ -121,6 +133,9 @@ void Enviroment::targetSet(Eigen::Vector2d loc)
 		if ((*it)->distance(loc) < converge)
 		{
 			rtrrtstar.setTarget(*it);
+			// rtrrtstar.setGoalFound(false);
+			// path.clear();
+			std::cout<<"GOING HERE@: | goal FOund: "<<rtrrtstar.isGoalFound()<<std::endl;
 			return;
 		}
 		it++;
@@ -130,5 +145,5 @@ void Enviroment::targetSet(Eigen::Vector2d loc)
 	// SMP::target = NULL;
 	path.clear();
 	// goalin = true;
-	std::cout<<"===============Target Set====================================\n";
+	std::cout<<"===============Target Set======| goal FOund: "<<rtrrtstar.isGoalFound()<<std::endl;
 }

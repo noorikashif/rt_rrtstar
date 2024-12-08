@@ -106,8 +106,19 @@ bool SMP::checkCollision(std::shared_ptr<Node> n1, std::shared_ptr<Node> n2, std
     return true;
 }
 
+bool SMP::checkCollision(const Eigen::Vector2d& n1,  const Eigen::Vector2d& n2, std::list<std::shared_ptr<obstacles>> &obst)
+{
+    for (auto i : obst)
+    {
+        if (i->isCollide(n1, n2))
+            return false;
+    }
+    return true;
+}
+
 bool SMP::checkSample(std::shared_ptr<Node> n, std::list<std::shared_ptr<obstacles>> &obst)
 {
+    // if(n->location.x()>4.0 &&n->location.x()<7.0)
     for (auto i : obst)
     {
         if (i->isInside(n->location))

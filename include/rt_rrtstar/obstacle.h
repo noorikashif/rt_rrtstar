@@ -41,8 +41,8 @@ public:
 	double getX() { return location_.x();}
 	double getY() { return location_.y();}
 	double rad() { return size_.maxCoeff(); }
-	
-	bool isCollide(Eigen::Vector2d& n1, Eigen::Vector2d& n2) ;
+	double getDistance(Eigen::Vector2d& n);
+	bool isCollide(const Eigen::Vector2d& n1, const Eigen::Vector2d& n2) ;
 
 	bool isInside(Eigen::Vector2d&);
 	int getId() const

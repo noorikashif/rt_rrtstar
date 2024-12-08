@@ -50,6 +50,10 @@ public:
 	{
 		root = node;
 	}
+	std::shared_ptr<Node> getRoot() const
+	{
+		return root;
+	}
 	Eigen::Vector2d getRootLoc() const
 	{
 		return root->location;
@@ -69,6 +73,8 @@ public:
 		return targetSet;
 	}
 	std::shared_ptr<Node> sampler();
+	bool checkCollision(const Eigen::Vector2d& n1,  const Eigen::Vector2d& n2, std::list<std::shared_ptr<obstacles>> &obst);
+	
 protected:
 	void addNode(std::shared_ptr<Node> n, std::list<std::shared_ptr<Node>> &nodes);
 	std::shared_ptr<Node> nearestNode(std::shared_ptr<Node> n, std::list<std::shared_ptr<Node>> &nodes);

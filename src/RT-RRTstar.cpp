@@ -1,4 +1,12 @@
 #include <rt_rrtstar/RT-RRTstar.h>
+
+RTRRTstar::RTRRTstar()
+{
+	nh_ = std::make_shared<ros::NodeHandle>();
+
+	edge_checker_pub_ = nh_->advertise<visualization_msgs::MarkerArray>("edge_checker", 1);
+	sample_pub_ = nh_->advertise<visualization_msgs::MarkerArray>("sample_nodes", 1);
+}
 void RTRRTstar::nextIter(std::list<std::shared_ptr<Node>> &nodes,
 						 std::list<std::shared_ptr<obstacles>> &obst,
 						 std::shared_ptr<Node> u_,
@@ -20,6 +28,7 @@ void RTRRTstar::nextIter(std::list<std::shared_ptr<Node>> &nodes,
 	{
 		// We have to pre-increment rather than post-increment
 		std::shared_ptr<Node> nextPoint = *((++currPath.begin())); // Change the DS for path to vector?
+		std::cout << "reached Root: Chaing to: " << nextPoint->location.transpose() << std::endl;
 		changeRoot(nextPoint, nodes);
 
 		RTRRTstar::visited_set.clear();
@@ -60,7 +69,9 @@ void RTRRTstar::expandAndRewire(std::list<std::shared_ptr<Node>> &nodes, std::li
 		u->location.x() = x_n;
 		u->location.y() = y_n;
 	}
+	visualization_msgs::MarkerArray obs_edge_msg;
 
+	// std::cout<<"Checking for Obst: ["<<obst.front()->loc().transpose()<<"] "<<std::endl;
 	if (!SMP::checkSample(u, obst))
 	{
 		// std::cerr << "Smapled node inside Obstacle returing.. Node is :" << u->location.transpose() << std::endl;
@@ -69,6 +80,9 @@ void RTRRTstar::expandAndRewire(std::list<std::shared_ptr<Node>> &nodes, std::li
 	if (SMP::checkCollision(u, v, obst))
 	{
 		// std::cout << "Edge Collision is free... for nodes: [" << u->location.transpose() << "] -->[" << v->location.transpose() << "] " << std::endl;
+		// obs_edge_msg = getSample(u->location, v->location,obst.front()->loc(), false);
+		obs_edge_msg = getSampleMarker(u->location,v->location,false);
+		
 		if (this->closestNeighbours.size() < maxNeighbours) // u.location.distance(v->location) > minDistClosestNode)
 		{
 			// std::cout << "Adding node!\n";
@@ -81,8 +95,10 @@ void RTRRTstar::expandAndRewire(std::list<std::shared_ptr<Node>> &nodes, std::li
 		}
 		rewireRandomNode(obst, nodes);
 	}
-	// else
-	// 	std::cout << "Edge Collided... for nodes: [" << u->location.transpose() << "] -->[" << v->location.transpose() << "] " << std::endl;
+	else
+		// obs_edge_msg = getEdge(u->location, v->location,obst.front()->loc(), true);
+		obs_edge_msg = getSampleMarker(u->location,v->location,true);
+	sample_pub_.publish(obs_edge_msg);
 	rewireFromRoot(obst, nodes);
 }
 
@@ -168,7 +184,7 @@ void RTRRTstar::updateNextBestPath()
 std::shared_ptr<Node> RTRRTstar::sample()
 {
 	float rand_num = rng_.uniform01(); // ofRandom(0, 1);
-
+	// std::cout<<"Rand: "<<rand_num<<" | "<<(1-alpha)<<" | TargetSet: "<<(SMP::target != nullptr)<<std::endl;
 	if (rand_num > (1 - alpha) && SMP::target != nullptr)
 	{
 		float x_min = std::min(SMP::root->location.x(), SMP::target->location.x());
@@ -354,11 +370,22 @@ void RTRRTstar::rewireFromRoot(std::list<std::shared_ptr<obstacles>> &obst, std:
 
 		std::list<std::shared_ptr<Node>>::iterator it = nearNeighbours.begin();
 		std::list<std::shared_ptr<Node>> safeNeighbours;
+		visualization_msgs::MarkerArray obs_edge_msg;
+
 		while (it != nearNeighbours.end())
 		{
 			if (SMP::checkCollision(Xs, (*it), obst))
+			{
+				obs_edge_msg = getEdge(Xs->location, (*it)->location, obst.front()->loc(), false);
+				
 				safeNeighbours.push_back(*it);
+			}
+			else
+			{
+				obs_edge_msg = getEdge(Xs->location, (*it)->location, obst.front()->loc(), true);
+			}
 			it++;
+			edge_checker_pub_.publish(obs_edge_msg);
 		}
 		if (safeNeighbours.empty())
 			continue;

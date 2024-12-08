@@ -36,7 +36,7 @@ void Robot::controller(Eigen::Vector2d target)
 
     target_pose_pub_.publish(target_point);
     // ROS_INFO("Published TaregtPose AS");
-    std::cout << "Published Target Pose : [" << target_point.x << ", " << target_point.y << "]\n";
+    // std::cout << "Published Target Pose : [" << target_point.x << ", " << target_point.y << "]\n";
 }
 
 void Robot::fillEnviroment(std::list<std::shared_ptr<obstacles>> obst, std::list<std::shared_ptr<Node>> &node)
@@ -44,10 +44,10 @@ void Robot::fillEnviroment(std::list<std::shared_ptr<obstacles>> obst, std::list
     // check for enviroment
     for (auto index : obst)
     {
-        float dist = this->distance(index->loc());
-        if (dist <= this->scanRadius + index->rad())
+        float dist = index->getDistance(location);//this->distance(index->loc());
+        if (dist <= this->scanRadius )//+ index->rad())
         {
-            std::cout<<"Obstacle in range: "<<index->getId()<<std::endl;
+            // std::cout<<"Obstacle in range: "<<index->getId()<<"| Dist: "<<dist<<std::endl;
             this->updateEnviroment(node, index);
         }
     }
@@ -61,7 +61,7 @@ void Robot::updateEnviroment(std::list<std::shared_ptr<Node>> &node, std::shared
     {   
         if(obst->isInside((*it)->location))
         {
-            std::cout<<" Node inside Obstacle["<<obst->getId()<<"]:  "<<(*it)->location.transpose()<<std::endl;
+            // std::cout<<" Node inside Obstacle["<<obst->getId()<<"]:  "<<(*it)->location.transpose()<<std::endl;
             (*it)->costToStart = inf;
             (*it)->alive = false;
         }
