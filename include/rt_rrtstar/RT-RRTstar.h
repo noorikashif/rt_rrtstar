@@ -2,6 +2,7 @@
 #define RT_RRT_STAR_H
 #include<queue>
 #include <chrono>
+#include <rt_rrtstar/InformedRRTstar.h>
 // #include"Robot.h"
 
 struct nodes_compare {
@@ -16,10 +17,14 @@ struct nodes_compare {
 class RTRRTstar : public InformedRRTstar
 {
 public:
-	void nextIter(std::list<std::shared_ptr<Node>> &nodes, std::list<std::shared_ptr<obstacles>>& obst,Eigen::Vector2d& agent);
+	// void nextIter(std::list<std::shared_ptr<Node>> &nodes, std::list<std::shared_ptr<obstacles>>& obst,Eigen::Vector2d& agent);
 	//(std::list<std::shared_ptr<Node>> &nodes,  std::list<std::shared_ptr<obstacles>>& obst, Eigen::Vector2d& agent);
-	static std::set<std::shared_ptr<Node>, nodes_compare> visited_set;
-	static bool goalDefined;
+	void nextIter(std::list<std::shared_ptr<Node>>& nodes,
+                           std::list<std::shared_ptr<obstacles>>& obst,
+                           std::shared_ptr<Node> u_ = nullptr,
+                           const Eigen::VectorXd& agent = Eigen::Vector2d()) override;
+	std::set<std::shared_ptr<Node>, nodes_compare> visited_set;
+	bool goalDefined;
 	std::list<std::shared_ptr<Node>> currPath;
 private:
 	void expandAndRewire(std::list<std::shared_ptr<Node>>& nodes,  std::list<std::shared_ptr<obstacles>>& obst);

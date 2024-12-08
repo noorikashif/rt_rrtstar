@@ -13,6 +13,8 @@ find_package(catkin REQUIRED COMPONENTS
   rospy
   std_msgs
   custom_sim
+  tf2_ros
+  nav_msgs
 )
 
 ## System dependencies are found with CMake's conventions
@@ -109,7 +111,7 @@ find_package(Eigen3 REQUIRED)
 catkin_package(
  INCLUDE_DIRS include
  LIBRARIES ${PROJECT_NAME}
- CATKIN_DEPENDS geometry_msgs roscpp custom_sim
+ CATKIN_DEPENDS geometry_msgs roscpp custom_sim tf2_ros nav_msgs
  DEPENDS Eigen3
 )
 
@@ -130,11 +132,51 @@ add_library(obstacle_lib
 src/obstacle.cpp
 )
 
-add_library(sampling_motion_planning_lib
-    src/SamplingMotionPlanning.cpp
+## SMP library
+add_library(smp_lib
+    src/SMP.cpp
 )
-target_link_libraries(sampling_motion_planning_lib
+target_link_libraries(smp_lib
     obstacle_lib
+)
+
+## RRTStar library
+add_library(rrtstar_lib
+    src/RRTstar.cpp
+)
+target_link_libraries(rrtstar_lib
+smp_lib
+)
+## InformedRRTStar library
+add_library(informed_rrtstar_lib
+    src/InformedRRTstar.cpp
+)
+target_link_libraries(informed_rrtstar_lib
+rrtstar_lib
+)
+## RT-RRTStar library
+add_library(rt_rrtstar_lib
+    src/RT-RRTstar.cpp
+)
+target_link_libraries(rt_rrtstar_lib
+informed_rrtstar_lib
+)
+
+## Robot library
+add_library(robot_lib
+    src/robot.cpp
+)
+target_link_libraries(robot_lib
+rt_rrtstar_lib
+)
+
+## Environment library
+add_library(env_lib
+    src/Environment.cpp
+)
+target_link_libraries(env_lib
+rt_rrtstar_lib
+robot_lib
 )
 ## Add cmake target dependencies of the library
 ## as an example, code may need to be generated before libraries
@@ -144,7 +186,7 @@ target_link_libraries(sampling_motion_planning_lib
 ## Declare a C++ executable
 ## With catkin_make all packages are built within a single CMake context
 ## The recommended prefix ensures that target names across packages don't collide
-# add_executable(${PROJECT_NAME}_node src/rt_rrtstar_node.cpp)
+
 
 ## Rename C++ executable without prefix
 ## The above recommended prefix causes long target names, the following renames the
@@ -157,9 +199,11 @@ target_link_libraries(sampling_motion_planning_lib
 # add_dependencies(${PROJECT_NAME}_node ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 
 ## Specify libraries to link a library or executable target against
-# target_link_libraries(${PROJECT_NAME}_node
-#   ${catkin_LIBRARIES}
-# )
+add_executable(main_node src/main_node.cpp)
+target_link_libraries(main_node
+  ${catkin_LIBRARIES}
+  env_lib
+)
 
 #############
 ## Install ##
@@ -213,7 +257,7 @@ set(TESTFILES
   test/basicOp.cpp)
 catkin_add_gtest(${PROJECT_NAME}-test ${TESTFILES})
 if(TARGET ${PROJECT_NAME}-test)
-  target_link_libraries(${PROJECT_NAME}-test ${EIGEN3_LIBRARIES} obstacle_lib sampling_motion_planning_lib)
+  target_link_libraries(${PROJECT_NAME}-test ${EIGEN3_LIBRARIES} env_lib)
 endif()
 
 ## Add folders to be run by python nosetests

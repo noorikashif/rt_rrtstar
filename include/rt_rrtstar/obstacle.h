@@ -32,20 +32,30 @@ public:
 	{ 
 		return location_; 
 	}
+
+	Eigen::Vector2d getSize() const 
+	{ 
+		return size_; 
+	}
 	
 	double getX() { return location_.x();}
 	double getY() { return location_.y();}
+	double rad() { return size_.maxCoeff(); }
 	
 	bool isCollide(Eigen::Vector2d& n1, Eigen::Vector2d& n2) ;
 
 	bool isInside(Eigen::Vector2d&);
+	int getId() const
+	{
+		return id_;
+	}
 private:
 	Eigen::Vector2d location_;//,velocity,accelaration;
 	Eigen::Vector2d size_;
 	int id_;
 	bool intersectionTest(const Segment &s0, const Segment &s1);
 	std::vector<Segment> sides_;
-	
+	int monitor_obs_id_;
 	
 };
 #endif
