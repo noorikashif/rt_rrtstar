@@ -22,8 +22,8 @@ const float inf = std::numeric_limits<float>::infinity();
 //-------------------------------------------------------------Genral
 #define startx 0 //500
 #define starty 0 //500
-#define goalx 13 //2 //250
-#define goaly 13 //20 //200
+#define goalx 1.0 //7.0 //2 //250
+#define goaly -10.0 //2.5 //20 //200
 #define converge 2.0 //50.0
 #define epsilon 1.0 //1.5 //1.5 //25
 #define rrtstarradius 2.0 //5.0 //50
@@ -37,5 +37,6 @@ const float inf = std::numeric_limits<float>::infinity();
 #define x_max_bound 15.0
 #define y_min_bound -10.0
 #define y_max_bound 20.0
+#define rootChangeDist 2.0 //0.1 //2.0
 
 #endif

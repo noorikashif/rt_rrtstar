@@ -20,10 +20,10 @@ void Robot::setup(Eigen::Vector2d loc)
     pose_sub_ = nh_->subscribe("/current_pose", 10, &Robot::currentPoseCB, this);
 
 }
-void Robot::currentPoseCB(const geometry_msgs::PointStampedConstPtr &msg)
+void Robot::currentPoseCB(const geometry_msgs::PoseStampedConstPtr &msg)
 {
-    location(0) = msg->point.x;
-    location(1) = msg->point.y;
+    location(0) = msg->pose.position.x;//point.x;
+    location(1) = msg->pose.position.y;
     alive = true;
 }
 

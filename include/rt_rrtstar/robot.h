@@ -7,6 +7,7 @@
 #include <ros/ros.h>
 #include <geometry_msgs/Point.h>
 #include <geometry_msgs/PointStamped.h>
+#include <geometry_msgs/PoseStamped.h>
 
 #include <rt_rrtstar/simulationParam.h>
 class Robot
@@ -54,7 +55,7 @@ private:
     ros::Subscriber pose_sub_;
     ros::Publisher target_pose_pub_;
 
-    void currentPoseCB(const geometry_msgs::PointStampedConstPtr &msg);
+    void currentPoseCB(const geometry_msgs::PoseStampedConstPtr &msg);
 	
 };
 #endif

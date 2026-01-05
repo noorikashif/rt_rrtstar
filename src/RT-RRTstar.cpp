@@ -22,9 +22,10 @@ void RTRRTstar::nextIter(std::list<std::shared_ptr<Node>> &nodes,
 		// std::cout << "GOAL Found!!!!!\n";
 		updateNextBestPath();
 	}
-	// std::cout<<"Distance between agent and root: "<<(agent - SMP::root->location).norm()<<std::endl;
+	std::cout<<"Agent: "<<agent.transpose()<<std::endl;
+	std::cout<<"Distance between agent and root: "<<(agent - SMP::root->location).norm()<<std::endl;
 	// std::cout<<"Current Path siuze: "<<currPath.size()<<std::endl;
-	if (currPath.size() > 1 && (agent - SMP::root->location).norm() < 0.1)
+	if (currPath.size() > 1 && (agent - SMP::root->location).norm() < rootChangeDist)
 	{
 		// We have to pre-increment rather than post-increment
 		std::shared_ptr<Node> nextPoint = *((++currPath.begin())); // Change the DS for path to vector?
